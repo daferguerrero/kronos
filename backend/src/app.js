@@ -4,6 +4,7 @@ import cors from "cors";
 import planningRoutes from "./routes/planning.routes.js";
 import scheduleConfigRoutes from "./routes/schedule-config.routes.js";
 import academicStageRoutes from "./routes/academic-stage.routes.js";
+import excelRoutes from "./routes/excel.routes.js";
 
 const app = express();
 
@@ -13,5 +14,6 @@ app.use(express.json());
 app.use('/planning', planningRoutes);
 app.use('/schedule-config', scheduleConfigRoutes);
 app.use("/academic-stage", academicStageRoutes);
+app.use("/excel", excelRoutes);
 
 export default app;

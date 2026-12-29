@@ -327,7 +327,7 @@ describe("ExcelScheduleService", () => {
       new Date(2026, 1, 1),
     );
 
-    assert.equal(result, "cronograma-académico-2026-02-01.xlsx");
+    assert.equal(result, "cronograma-academico-2026-02-01.xlsx");
   });
 
   it("mantiene la extensión xlsx", () => {
