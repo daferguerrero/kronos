@@ -4,20 +4,29 @@
   <meta charset="utf-8">
   <title>{{fileTitle}}</title>
   <style>
-    body { font-family: Arial, sans-serif; color: #1f2933; margin: 32px; }
-    h1 { color: #14532d; border-bottom: 3px solid #14532d; padding-bottom: 8px; }
-    h2 { color: #166534; margin-top: 24px; }
-    .meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .card { border: 1px solid #d1d5db; border-radius: 6px; padding: 10px; background: #f9fafb; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; color: #1f2933; margin: 0; font-size: 12px; line-height: 1.4; }
+    h1 { color: #14532d; border-bottom: 3px solid #14532d; padding-bottom: 10px; margin: 0 0 8px; }
+    h2 { color: #166534; margin: 22px 0 10px; }
+    h3 { margin-bottom: 4px; }
+    .phase-label { color: #4b5563; margin: 0 0 14px; }
+    .meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .card { border: 1px solid #d1d5db; border-radius: 6px; padding: 10px; background: #f9fafb; break-inside: avoid; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
     th { background: #166534; color: white; }
     th, td { border: 1px solid #d1d5db; padding: 7px; text-align: left; vertical-align: top; }
     tr:nth-child(even) { background: #f3f4f6; }
+    section { border: 1px solid #d1d5db; border-radius: 6px; padding: 12px; margin-top: 10px; break-inside: avoid; }
+    section p { margin: 4px 0 10px; }
+    .activity { border-top: 1px solid #e5e7eb; padding-top: 8px; margin-top: 8px; }
+    @media print {
+      body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
   </style>
 </head>
 <body>
   <h1>{{fileTitle}}</h1>
-  <p><strong>Fase:</strong> {{phaseName}}</p>
+  <p class="phase-label"><strong>Fase:</strong> {{phaseName}}</p>
 
   <div class="meta">
     <div class="card"><strong>Inicio:</strong> {{startDate}}</div>
@@ -38,7 +47,7 @@
     <h3>{{competencyCode}} - {{competencyName}}</h3>
     <p><strong>Tipo:</strong> {{competencyType}} | <strong>Semanas:</strong> {{totalWeeks}} | <strong>Evidencias:</strong> {{totalEvidences}}</p>
     {{#each learningActivities}}
-    <div>
+    <div class="activity">
       <strong>{{learningActivityCode}} - {{learningActivityName}}</strong>
       {{#if evidences}}
       <div>Evidencias: {{evidences}}</div>

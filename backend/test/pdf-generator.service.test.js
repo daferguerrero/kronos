@@ -259,6 +259,42 @@ describe("PdfGeneratorService", () => {
     );
   });
 
+  it("mantiene una presentación profesional y legible", async () => {
+    const html = await pdfGeneratorService.buildPhaseHtml({
+      phases: [
+        {
+          phase: "ANÁLISIS",
+          phaseStartDate: "2026-02-02",
+          phaseEndDate: "2026-03-01",
+          competencies: [
+            {
+              competencyCode: "C1",
+              competencyName: "Competencia de análisis",
+              competencyType: "TECHNICAL",
+              totalWeeks: 4,
+              totalEvidences: 1,
+              learningActivities: [
+                {
+                  learningActivityCode: "AA1",
+                  learningActivityName: "Identificar requisitos",
+                  evidences: ["EV1"],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    }, 1);
+
+    assert.match(html, /font-family: Arial/);
+    assert.match(html, /border-bottom: 3px solid/);
+    assert.match(html, /grid-template-columns/);
+    assert.match(html, /break-inside: avoid/);
+    assert.match(html, /@media print/);
+    assert.match(html, /CronogramaFase1/);
+    assert.match(html, /Resumen de la fase/);
+  });
+
   it("genera un PDF válido para una fase", async () => {
     const buffer = await pdfGeneratorService.generatePhasePdf({
       phases: [
