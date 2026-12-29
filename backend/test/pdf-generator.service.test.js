@@ -143,6 +143,62 @@ describe("PdfGeneratorService", () => {
     assert.equal(data.competencies[0].competencyCode, "C1");
   });
 
+  it("no mezcla competencias entre fases en el contenido generado", async () => {
+    const schedule = {
+      phases: [
+        {
+          phase: "ANÁLISIS",
+          phaseStartDate: "2026-02-02",
+          phaseEndDate: "2026-03-01",
+          competencies: [
+            {
+              competencyCode: "C1",
+              competencyName: "Competencia de análisis",
+              totalEvidences: 1,
+              learningActivities: [
+                {
+                  learningActivityCode: "AA1",
+                  learningActivityName: "Actividad de análisis",
+                  evidences: ["EV1"],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          phase: "DISEÑO",
+          phaseStartDate: "2026-03-02",
+          phaseEndDate: "2026-04-01",
+          competencies: [
+            {
+              competencyCode: "C2",
+              competencyName: "Competencia de diseño",
+              totalEvidences: 1,
+              learningActivities: [
+                {
+                  learningActivityCode: "AA2",
+                  learningActivityName: "Actividad de diseño",
+                  evidences: ["EV2"],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const phaseOneHtml = await pdfGeneratorService.buildPhaseHtml(schedule, 1);
+    const phaseTwoHtml = await pdfGeneratorService.buildPhaseHtml(schedule, 2);
+
+    assert.match(phaseOneHtml, /C1/);
+    assert.match(phaseOneHtml, /Competencia de análisis/);
+    assert.doesNotMatch(phaseOneHtml, /C2|Competencia de diseño|EV2/);
+
+    assert.match(phaseTwoHtml, /C2/);
+    assert.match(phaseTwoHtml, /Competencia de diseño/);
+    assert.doesNotMatch(phaseTwoHtml, /C1|Competencia de análisis|EV1/);
+  });
+
   it("genera un PDF válido para una fase", async () => {
     const buffer = await pdfGeneratorService.generatePhasePdf({
       phases: [
