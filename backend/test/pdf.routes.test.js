@@ -55,11 +55,12 @@ describe("POST /pdf/export", () => {
       assert.equal(response.headers.get("content-type"), "application/pdf");
       assert.match(
         response.headers.get("content-disposition"),
-        /filename="CronogramaGeneral-\d{4}-\d{2}-\d{2}\.pdf"/,
+        /filename="CronogramaGeneral\.pdf"/,
       );
 
       const buffer = Buffer.from(await response.arrayBuffer());
       assert.equal(buffer.subarray(0, 4).toString("ascii"), "%PDF");
+      assert.match(buffer.subarray(-1024).toString("latin1"), /%%EOF/);
     } finally {
       await new Promise((resolve, reject) => {
         server.close((error) => error ? reject(error) : resolve());

@@ -4,6 +4,7 @@ import path from "node:path";
 
 import Handlebars from "handlebars";
 import puppeteer from "puppeteer";
+import { PDFParse } from "pdf-parse";
 
 const formatDate = (value) => {
   if (!value) return "";
@@ -64,14 +65,7 @@ const buildPdfTemplateData = (schedule) => {
   };
 };
 
-const buildPdfFileName = (exportedAt = new Date()) => {
-  const date = exportedAt instanceof Date ? exportedAt : new Date(exportedAt);
-  const safeDate = Number.isNaN(date.getTime()) ? new Date() : date;
-
-  return `CronogramaGeneral-${safeDate.toISOString().substring(0, 10)}.pdf`;
-};
-
-const generateGeneralPdf = async (schedule) => {
+const buildGeneralHtml = async (schedule) => {
   const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
   const templatePath = path.resolve(
     currentDirectory,
@@ -79,7 +73,35 @@ const generateGeneralPdf = async (schedule) => {
   );
   const source = await readFile(templatePath, "utf8");
   const template = Handlebars.compile(source);
-  const html = template(buildPdfTemplateData(schedule));
+  return template(buildPdfTemplateData(schedule));
+};
+
+const buildPdfFileName = () => "CronogramaGeneral.pdf";
+
+const validatePdfBuffer = async (buffer) => {
+  if (!Buffer.isBuffer(buffer) || buffer.subarray(0, 4).toString("ascii") !== "%PDF") {
+    return false;
+  }
+
+  const tail = buffer.subarray(-1024).toString("latin1");
+  if (!tail.includes("%%EOF")) {
+    return false;
+  }
+
+  const parser = new PDFParse({ data: buffer });
+
+  try {
+    const info = await parser.getInfo();
+    return Number(info.total) > 0;
+  } catch {
+    return false;
+  } finally {
+    await parser.destroy();
+  }
+};
+
+const generateGeneralPdf = async (schedule) => {
+  const html = await buildGeneralHtml(schedule);
 
   const browser = await puppeteer.launch({
     headless: true,
@@ -101,7 +123,13 @@ const generateGeneralPdf = async (schedule) => {
       },
     });
 
-    return Buffer.from(pdf);
+    const buffer = Buffer.from(pdf);
+
+    if (!(await validatePdfBuffer(buffer))) {
+      throw new Error("El documento PDF generado no es válido.");
+    }
+
+    return buffer;
   } finally {
     await browser.close();
   }
@@ -109,6 +137,8 @@ const generateGeneralPdf = async (schedule) => {
 
 export default {
   buildPdfTemplateData,
+  buildGeneralHtml,
   buildPdfFileName,
+  validatePdfBuffer,
   generateGeneralPdf,
 };
