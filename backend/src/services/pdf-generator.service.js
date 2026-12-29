@@ -188,6 +188,39 @@ const buildPhaseHtml = async (schedule, phaseNumber) => {
   return template(buildPhasePdfTemplateData(schedule, phaseNumber));
 };
 
+const validatePhaseMatchesGeneralSchedule = (schedule, phaseNumber) => {
+  const generalData = buildPdfTemplateData(schedule);
+  const phaseData = buildPhasePdfTemplateData(schedule, phaseNumber);
+  const generalCompetencies = generalData.competencies;
+
+  const phaseMatchesGeneral =
+    generalCompetencies.length === 0 ||
+    phaseData.competencies.length === 0 ||
+    phaseData.competencies.every((phaseCompetency) =>
+      generalCompetencies.some(
+        (generalCompetency) =>
+          generalCompetency.competencyCode ===
+            phaseCompetency.competencyCode &&
+          generalCompetency.competencyName ===
+            phaseCompetency.competencyName &&
+          generalCompetency.competencyType ===
+            phaseCompetency.competencyType,
+      ),
+    );
+
+  const phaseDatesMatchGeneral =
+    generalData.phases.length === 0 ||
+    !phaseData.startDate ||
+    generalData.phases.some(
+      (generalPhase, index) =>
+        index === Number(phaseNumber) - 1 &&
+        generalPhase.phaseStartDate === phaseData.startDate &&
+        generalPhase.phaseEndDate === phaseData.endDate,
+    );
+
+  return phaseMatchesGeneral && phaseDatesMatchGeneral;
+};
+
 const validatePdfBuffer = async (buffer) => {
   if (!Buffer.isBuffer(buffer) || buffer.subarray(0, 4).toString("ascii") !== "%PDF") {
     return false;
@@ -246,6 +279,12 @@ const generateGeneralPdf = async (schedule) => {
 };
 
 const generatePhasePdf = async (schedule, phaseNumber) => {
+  if (!validatePhaseMatchesGeneralSchedule(schedule, phaseNumber)) {
+    throw new Error(
+      `La información de la fase ${phaseNumber} no coincide con el cronograma general.`,
+    );
+  }
+
   const html = await buildPhaseHtml(schedule, phaseNumber);
 
   const browser = await puppeteer.launch({
@@ -305,6 +344,7 @@ export default {
   buildPhasePdfFileName,
   buildPhasePdfTemplateData,
   buildPhaseHtml,
+  validatePhaseMatchesGeneralSchedule,
   validatePdfBuffer,
   generateGeneralPdf,
   generatePhasePdf,

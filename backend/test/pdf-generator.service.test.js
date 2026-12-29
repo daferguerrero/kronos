@@ -199,6 +199,66 @@ describe("PdfGeneratorService", () => {
     assert.doesNotMatch(phaseTwoHtml, /C1|Competencia de análisis|EV1/);
   });
 
+  it("mantiene consistencia con la información del cronograma general", () => {
+    const schedule = {
+      competencies: [
+        {
+          competencyCode: "C1",
+          competencyName: "Competencia de análisis",
+          competencyType: "TECHNICAL",
+          learningActivities: [
+            {
+              learningActivityCode: "AA1",
+              learningActivityName: "Actividad de análisis",
+              evidences: ["EV1"],
+            },
+          ],
+        },
+      ],
+      phases: [
+        {
+          phase: "ANÁLISIS",
+          phaseStartDate: "2026-02-02",
+          phaseEndDate: "2026-03-01",
+          competencies: [
+            {
+              competencyCode: "C1",
+              competencyName: "Competencia de análisis",
+              competencyType: "TECHNICAL",
+              learningActivities: [
+                {
+                  learningActivityCode: "AA1",
+                  learningActivityName: "Actividad de análisis",
+                  evidences: ["EV1"],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const generalData = pdfGeneratorService.buildPdfTemplateData(schedule);
+    const phaseData = pdfGeneratorService.buildPhasePdfTemplateData(schedule, 1);
+
+    assert.equal(
+      pdfGeneratorService.validatePhaseMatchesGeneralSchedule(schedule, 1),
+      true,
+    );
+    assert.equal(
+      generalData.phases[0].phaseStartDate,
+      phaseData.startDate,
+    );
+    assert.equal(
+      generalData.phases[0].phaseEndDate,
+      phaseData.endDate,
+    );
+    assert.equal(
+      generalData.competencies[0].competencyCode,
+      phaseData.competencies[0].competencyCode,
+    );
+  });
+
   it("genera un PDF válido para una fase", async () => {
     const buffer = await pdfGeneratorService.generatePhasePdf({
       phases: [
