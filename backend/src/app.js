@@ -5,6 +5,7 @@ import planningRoutes from "./routes/planning.routes.js";
 import scheduleConfigRoutes from "./routes/schedule-config.routes.js";
 import academicStageRoutes from "./routes/academic-stage.routes.js";
 import excelRoutes from "./routes/excel.routes.js";
+import pdfRoutes from "./routes/pdf.routes.js";
 
 const app = express();
 
@@ -15,5 +16,6 @@ app.use('/planning', planningRoutes);
 app.use('/schedule-config', scheduleConfigRoutes);
 app.use("/academic-stage", academicStageRoutes);
 app.use("/excel", excelRoutes);
+app.use("/pdf", pdfRoutes);
 
 export default app;
