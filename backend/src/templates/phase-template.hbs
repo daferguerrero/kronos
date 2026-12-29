@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>{{fileTitle}}</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #1f2933; margin: 32px; }
+    h1 { color: #14532d; border-bottom: 3px solid #14532d; padding-bottom: 8px; }
+    h2 { color: #166534; margin-top: 24px; }
+    .meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .card { border: 1px solid #d1d5db; border-radius: 6px; padding: 10px; background: #f9fafb; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th { background: #166534; color: white; }
+    th, td { border: 1px solid #d1d5db; padding: 7px; text-align: left; vertical-align: top; }
+    tr:nth-child(even) { background: #f3f4f6; }
+  </style>
+</head>
+<body>
+  <h1>{{fileTitle}}</h1>
+
+  <div class="meta">
+    <div class="card"><strong>Inicio:</strong> {{startDate}}</div>
+    <div class="card"><strong>Fin:</strong> {{endDate}}</div>
+  </div>
+
+  <h2>Resumen de la fase</h2>
+  <div class="meta">
+    <div class="card">Competencias: {{totalCompetencies}}</div>
+    <div class="card">Actividades de aprendizaje: {{totalLearningActivities}}</div>
+    <div class="card">Evidencias: {{totalEvidences}}</div>
+    <div class="card">Semanas: {{totalWeeks}}</div>
+  </div>
+
+  <h2>Competencias</h2>
+  {{#each competencies}}
+  <section>
+    <h3>{{competencyCode}} - {{competencyName}}</h3>
+    <p><strong>Tipo:</strong> {{competencyType}} | <strong>Semanas:</strong> {{totalWeeks}} | <strong>Evidencias:</strong> {{totalEvidences}}</p>
+    {{#each learningActivities}}
+    <div>
+      <strong>{{learningActivityCode}} - {{learningActivityName}}</strong>
+      {{#if evidences}}
+      <div>Evidencias: {{evidences}}</div>
+      {{/if}}
+    </div>
+    {{/each}}
+  </section>
+  {{/each}}
+</body>
+</html>

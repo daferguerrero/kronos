@@ -68,3 +68,98 @@ describe("POST /pdf/export", () => {
     }
   });
 });
+
+describe("POST /pdf/phases/:phaseNumber/export", () => {
+  it("genera un PDF únicamente para la fase solicitada", async () => {
+    const server = app.listen(0);
+
+    try {
+      await new Promise((resolve) => server.once("listening", resolve));
+      const address = server.address();
+
+      const response = await fetch(
+        `http://127.0.0.1:${address.port}/pdf/phases/2/export`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            phases: [
+              { phase: "ANÁLISIS", competencies: [] },
+              {
+                phase: "DISEÑO",
+                phaseStartDate: "2026-03-02",
+                phaseEndDate: "2026-04-01",
+                competencies: [
+                  {
+                    competencyCode: "C2",
+                    competencyName: "Competencia fase dos",
+                    learningActivities: [],
+                  },
+                ],
+              },
+            ],
+          }),
+        },
+      );
+
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("content-type"), "application/pdf");
+      assert.match(
+        response.headers.get("content-disposition"),
+        /filename="CronogramaFase2\.pdf"/,
+      );
+
+      const buffer = Buffer.from(await response.arrayBuffer());
+      assert.equal(buffer.subarray(0, 4).toString("ascii"), "%PDF");
+    } finally {
+      await new Promise((resolve, reject) => {
+        server.close((error) => error ? reject(error) : resolve());
+      });
+    }
+  });
+});
+
+describe("POST /pdf/phases/export", () => {
+  it("genera los cuatro PDFs por fase", async () => {
+    const server = app.listen(0);
+
+    try {
+      await new Promise((resolve) => server.once("listening", resolve));
+      const address = server.address();
+
+      const response = await fetch(
+        `http://127.0.0.1:${address.port}/pdf/phases/export`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            phases: [
+              { phase: "ANÁLISIS", competencies: [] },
+              { phase: "DISEÑO", competencies: [] },
+              { phase: "DESARROLLO", competencies: [] },
+              { phase: "EVALUACIÓN", competencies: [] },
+            ],
+          }),
+        },
+      );
+
+      assert.equal(response.status, 200);
+      const body = await response.json();
+      assert.deepEqual(
+        body.files.map((file) => file.fileName),
+        [
+          "CronogramaFase1.pdf",
+          "CronogramaFase2.pdf",
+          "CronogramaFase3.pdf",
+          "CronogramaFase4.pdf",
+        ],
+      );
+      assert.ok(body.files.every((file) => file.contentType === "application/pdf"));
+      assert.ok(body.files.every((file) => file.base64.length > 0));
+    } finally {
+      await new Promise((resolve, reject) => {
+        server.close((error) => error ? reject(error) : resolve());
+      });
+    }
+  });
+});

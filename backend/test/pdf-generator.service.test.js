@@ -110,6 +110,54 @@ describe("PdfGeneratorService", () => {
     assert.equal(await pdfGeneratorService.validatePdfBuffer(Buffer.from("not-a-pdf")), false);
   });
 
+  it("genera los nombres exactos de las cuatro fases", () => {
+    assert.equal(pdfGeneratorService.buildPhasePdfFileName(1), "CronogramaFase1.pdf");
+    assert.equal(pdfGeneratorService.buildPhasePdfFileName(2), "CronogramaFase2.pdf");
+    assert.equal(pdfGeneratorService.buildPhasePdfFileName(3), "CronogramaFase3.pdf");
+    assert.equal(pdfGeneratorService.buildPhasePdfFileName(4), "CronogramaFase4.pdf");
+  });
+
+  it("incluye únicamente las competencias asignadas a la fase", () => {
+    const data = pdfGeneratorService.buildPhasePdfTemplateData({
+      phases: [
+        { phase: "ANÁLISIS" },
+        { phase: "DISEÑO" },
+      ],
+      competencies: [
+        {
+          competencyCode: "C1",
+          competencyName: "Competencia uno",
+          phaseNumber: 1,
+          learningActivities: [],
+        },
+        {
+          competencyCode: "C2",
+          competencyName: "Competencia dos",
+          phaseNumber: 2,
+          learningActivities: [],
+        },
+      ],
+    }, 1);
+
+    assert.equal(data.competencies.length, 1);
+    assert.equal(data.competencies[0].competencyCode, "C1");
+  });
+
+  it("genera un PDF válido para una fase", async () => {
+    const buffer = await pdfGeneratorService.generatePhasePdf({
+      phases: [
+        {
+          phase: "ANÁLISIS",
+          phaseStartDate: "2026-02-02",
+          phaseEndDate: "2026-03-01",
+          competencies: [],
+        },
+      ],
+    }, 1);
+
+    assert.equal(buffer.subarray(0, 4).toString("ascii"), "%PDF");
+  });
+
   it("incluye fechas, competencias y evidencias dentro del contenido del PDF", async () => {
     const buffer = await pdfGeneratorService.generateGeneralPdf({
       programStartDate: "2026-02-02",
