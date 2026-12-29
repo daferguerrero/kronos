@@ -162,6 +162,8 @@ const buildExcelExportJson = (schedule) => {
 // Genera un nombre de archivo para la exportación a Excel basado en el nombre del workbook y la fecha de exportación.
 const buildExcelExportFileName = (workbookName, exportedAt = new Date()) => {
   const normalizedWorkbookName = workbookName
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replaceAll(" ", "-");
 
