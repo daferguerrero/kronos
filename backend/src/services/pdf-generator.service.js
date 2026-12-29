@@ -64,14 +64,7 @@ const buildPdfTemplateData = (schedule) => {
   };
 };
 
-const buildPdfFileName = (exportedAt = new Date()) => {
-  const date = exportedAt instanceof Date ? exportedAt : new Date(exportedAt);
-  const safeDate = Number.isNaN(date.getTime()) ? new Date() : date;
-
-  return `CronogramaGeneral-${safeDate.toISOString().substring(0, 10)}.pdf`;
-};
-
-const generateGeneralPdf = async (schedule) => {
+const buildGeneralHtml = async (schedule) => {
   const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
   const templatePath = path.resolve(
     currentDirectory,
@@ -79,7 +72,13 @@ const generateGeneralPdf = async (schedule) => {
   );
   const source = await readFile(templatePath, "utf8");
   const template = Handlebars.compile(source);
-  const html = template(buildPdfTemplateData(schedule));
+  return template(buildPdfTemplateData(schedule));
+};
+
+const buildPdfFileName = () => "CronogramaGeneral.pdf";
+
+const generateGeneralPdf = async (schedule) => {
+  const html = await buildGeneralHtml(schedule);
 
   const browser = await puppeteer.launch({
     headless: true,
@@ -109,6 +108,7 @@ const generateGeneralPdf = async (schedule) => {
 
 export default {
   buildPdfTemplateData,
+  buildGeneralHtml,
   buildPdfFileName,
   generateGeneralPdf,
 };

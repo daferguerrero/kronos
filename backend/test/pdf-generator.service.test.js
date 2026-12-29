@@ -42,11 +42,44 @@ describe("PdfGeneratorService", () => {
     assert.equal(data.phases[0].phaseStartDate, "2026-02-02");
   });
 
-  it("genera un nombre de archivo CronogramaGeneral", () => {
+  it("genera el nombre exacto CronogramaGeneral.pdf", () => {
     assert.equal(
-      pdfGeneratorService.buildPdfFileName(new Date(2026, 1, 1)),
-      "CronogramaGeneral-2026-02-01.pdf",
+      pdfGeneratorService.buildPdfFileName(),
+      "CronogramaGeneral.pdf",
     );
+  });
+
+  it("incluye todas las fases y sus fechas en el formato HTML", async () => {
+    const html = await pdfGeneratorService.buildGeneralHtml({
+      competencies: [
+        {
+          competencyCode: "220501046",
+          competencyName: "Analizar requisitos",
+          competencyType: "TECHNICAL",
+          learningActivities: [
+            {
+              learningActivityCode: "AA1",
+              learningActivityName: "Identificar requisitos",
+              evidences: ["EV1"],
+            },
+          ],
+        },
+      ],
+      phases: [
+        { phase: "Fase 1", phaseStartDate: "2026-01-05", phaseEndDate: "2026-02-01", phaseDurationWeeks: 4, phaseType: "TECHNICAL" },
+        { phase: "Fase 2", phaseStartDate: "2026-02-02", phaseEndDate: "2026-03-01", phaseDurationWeeks: 4, phaseType: "MIXED" },
+        { phase: "Fase 3", phaseStartDate: "2026-03-02", phaseEndDate: "2026-04-01", phaseDurationWeeks: 4, phaseType: "TRANSVERSAL" },
+        { phase: "Fase 4", phaseStartDate: "2026-04-02", phaseEndDate: "2026-05-01", phaseDurationWeeks: 4, phaseType: "TECHNICAL" },
+      ],
+    });
+
+    assert.match(html, /Fase 1/);
+    assert.match(html, /Fase 2/);
+    assert.match(html, /Fase 3/);
+    assert.match(html, /Fase 4/);
+    assert.match(html, /Analizar requisitos/);
+    assert.match(html, /EV1/);
+    assert.match(html, /body \{ font-family: Arial/);
   });
 
   it("genera un PDF válido", async () => {

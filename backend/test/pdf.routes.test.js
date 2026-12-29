@@ -55,7 +55,7 @@ describe("POST /pdf/export", () => {
       assert.equal(response.headers.get("content-type"), "application/pdf");
       assert.match(
         response.headers.get("content-disposition"),
-        /filename="CronogramaGeneral-\d{4}-\d{2}-\d{2}\.pdf"/,
+        /filename="CronogramaGeneral\.pdf"/,
       );
 
       const buffer = Buffer.from(await response.arrayBuffer());
