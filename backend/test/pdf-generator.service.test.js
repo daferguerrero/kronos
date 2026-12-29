@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { PDFParse } from "pdf-parse";
 
 import pdfGeneratorService from "../src/services/pdf-generator.service.js";
 
@@ -93,5 +94,57 @@ describe("PdfGeneratorService", () => {
     });
 
     assert.equal(buffer.subarray(0, 4).toString("ascii"), "%PDF");
+  });
+
+  it("incluye fechas, competencias y evidencias dentro del contenido del PDF", async () => {
+    const buffer = await pdfGeneratorService.generateGeneralPdf({
+      programStartDate: "2026-02-02",
+      programEndDate: "2026-05-30",
+      competencies: [
+        {
+          competencyCode: "220501046",
+          competencyName: "Analizar requisitos",
+          competencyType: "TECHNICAL",
+          totalWeeks: 4,
+          totalEvidences: 2,
+          learningActivities: [
+            {
+              learningActivityCode: "AA1",
+              learningActivityName: "Identificar requisitos",
+              evidences: ["EV1", "EV2"],
+            },
+          ],
+        },
+      ],
+      phases: [
+        {
+          phase: "Fase 1",
+          phaseStartDate: "2026-02-02",
+          phaseEndDate: "2026-03-01",
+          phaseDurationWeeks: 4,
+          phaseType: "TECHNICAL",
+        },
+      ],
+      totalCompetencies: 1,
+      totalLearningActivities: 1,
+      totalEvidences: 2,
+      totalWeeks: 4,
+    });
+
+    const parser = new PDFParse({ data: buffer });
+
+    try {
+      const result = await parser.getText();
+      const text = result.text;
+
+      assert.match(text, /2026-02-02/);
+      assert.match(text, /2026-03-01/);
+      assert.match(text, /220501046/);
+      assert.match(text, /Analizar requisitos/);
+      assert.match(text, /EV1/);
+      assert.match(text, /EV2/);
+    } finally {
+      await parser.destroy();
+    }
   });
 });
