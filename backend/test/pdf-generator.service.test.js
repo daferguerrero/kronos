@@ -96,6 +96,20 @@ describe("PdfGeneratorService", () => {
     assert.equal(buffer.subarray(0, 4).toString("ascii"), "%PDF");
   });
 
+  it("valida la estructura compatible con lectores PDF", async () => {
+    const buffer = await pdfGeneratorService.generateGeneralPdf({
+      competencies: [],
+      phases: [],
+      totalCompetencies: 0,
+      totalLearningActivities: 0,
+      totalEvidences: 0,
+      totalWeeks: 0,
+    });
+
+    assert.equal(await pdfGeneratorService.validatePdfBuffer(buffer), true);
+    assert.equal(await pdfGeneratorService.validatePdfBuffer(Buffer.from("not-a-pdf")), false);
+  });
+
   it("incluye fechas, competencias y evidencias dentro del contenido del PDF", async () => {
     const buffer = await pdfGeneratorService.generateGeneralPdf({
       programStartDate: "2026-02-02",

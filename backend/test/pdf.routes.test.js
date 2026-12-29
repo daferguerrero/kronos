@@ -60,6 +60,7 @@ describe("POST /pdf/export", () => {
 
       const buffer = Buffer.from(await response.arrayBuffer());
       assert.equal(buffer.subarray(0, 4).toString("ascii"), "%PDF");
+      assert.match(buffer.subarray(-1024).toString("latin1"), /%%EOF/);
     } finally {
       await new Promise((resolve, reject) => {
         server.close((error) => error ? reject(error) : resolve());
