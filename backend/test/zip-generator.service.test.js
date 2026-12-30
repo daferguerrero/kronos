@@ -54,6 +54,7 @@ describe("ZipGeneratorService", () => {
     assert.deepEqual(entries, [
       "CronogramaGeneral.xlsx",
       "CronogramaGeneral.pdf",
+      "CronogramaGeneral.html",
       "CronogramaFase1.xlsx",
       "CronogramaFase1.pdf",
       "CronogramaFase2.xlsx",
@@ -65,10 +66,9 @@ describe("ZipGeneratorService", () => {
     ]);
   });
 
-  it("incluye el HTML si ya fue generado", async () => {
+  it("genera e incluye el HTML general en el ZIP", async () => {
     const files = await zipGeneratorService.collectPackageFiles({
       fichaCode: "2834823",
-      generalHtml: "<html><body>Cronograma</body></html>",
       competencies: [],
       phases: [
         { phase: "ANÁLISIS", competencies: [] },
@@ -78,6 +78,11 @@ describe("ZipGeneratorService", () => {
       ],
     });
 
-    assert.ok(files.some((file) => file.fileName === "CronogramaGeneral.html"));
+    const htmlFile = files.find(
+      (file) => file.fileName === "CronogramaGeneral.html",
+    );
+
+    assert.ok(htmlFile);
+    assert.match(htmlFile.buffer.toString("utf8"), /<!doctype html>/i);
   });
 });

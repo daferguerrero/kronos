@@ -7,6 +7,7 @@ import academicStageRoutes from "./routes/academic-stage.routes.js";
 import excelRoutes from "./routes/excel.routes.js";
 import pdfRoutes from "./routes/pdf.routes.js";
 import zipRoutes from "./routes/zip.routes.js";
+import htmlRoutes from "./routes/html.routes.js";
 
 const app = express();
 
@@ -19,5 +20,6 @@ app.use("/academic-stage", academicStageRoutes);
 app.use("/excel", excelRoutes);
 app.use("/pdf", pdfRoutes);
 app.use("/zip", zipRoutes);
+app.use("/html", htmlRoutes);
 
 export default app;
