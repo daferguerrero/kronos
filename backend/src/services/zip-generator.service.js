@@ -2,6 +2,7 @@ import archiver from "archiver";
 
 import excelScheduleService from "./excel-schedule.service.js";
 import pdfGeneratorService from "./pdf-generator.service.js";
+import htmlGeneratorService from "./html-generator.service.js";
 
 const normalizeFileNamePart = (value) => {
   if (value === null || value === undefined || String(value).trim() === "") {
@@ -75,6 +76,10 @@ const collectPackageFiles = async (schedule) => {
       fileName: "CronogramaGeneral.pdf",
       buffer: await pdfGeneratorService.generateGeneralPdf(schedule),
     },
+    {
+      fileName: htmlGeneratorService.buildHtmlFileName(),
+      buffer: await htmlGeneratorService.generateGeneralHtml(schedule),
+    },
   ];
 
   for (let phaseNumber = 1; phaseNumber <= 4; phaseNumber += 1) {
@@ -91,20 +96,6 @@ const collectPackageFiles = async (schedule) => {
         ),
       },
     );
-  }
-
-  const generalHtml =
-    typeof schedule.generalHtml === "string"
-      ? schedule.generalHtml
-      : typeof schedule.html === "string"
-        ? schedule.html
-        : null;
-
-  if (generalHtml) {
-    files.push({
-      fileName: "CronogramaGeneral.html",
-      buffer: Buffer.from(generalHtml, "utf8"),
-    });
   }
 
   return files;

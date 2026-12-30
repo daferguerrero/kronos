@@ -5,65 +5,13 @@ import path from "node:path";
 import Handlebars from "handlebars";
 import puppeteer from "puppeteer";
 import { PDFParse } from "pdf-parse";
+import {
+  buildScheduleExportData,
+  formatDate,
+  normalizeText,
+} from "./schedule-export-data.service.js";
 
-const formatDate = (value) => {
-  if (!value) return "";
-
-  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}(?:$|T)/.test(value)) {
-    return value.substring(0, 10);
-  }
-
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
-
-const normalizeText = (value, fallback = "") =>
-  value === null || value === undefined ? fallback : String(value);
-
-const buildPdfTemplateData = (schedule) => {
-  const competencies = (schedule?.competencies ?? []).map((competency) => ({
-    ...competency,
-    competencyCode: normalizeText(competency.competencyCode),
-    competencyName: normalizeText(competency.competencyName, "Sin nombre"),
-    competencyType: normalizeText(competency.competencyType),
-    totalWeeks: competency.totalWeeks ?? 0,
-    totalEvidences: competency.totalEvidences ?? 0,
-    learningActivities: (competency.learningActivities ?? []).map((activity) => ({
-      ...activity,
-      learningActivityCode: normalizeText(activity.learningActivityCode),
-      learningActivityName: normalizeText(activity.learningActivityName, "Sin nombre"),
-      evidences: Array.isArray(activity.evidences)
-        ? activity.evidences.join(", ")
-        : "",
-    })),
-  }));
-
-  const phases = (schedule?.phases ?? []).map((phase) => ({
-    ...phase,
-    phase: normalizeText(phase.phase, "Sin fase"),
-    phaseStartDate: formatDate(phase.phaseStartDate),
-    phaseEndDate: formatDate(phase.phaseEndDate),
-    phaseDurationWeeks: phase.phaseDurationWeeks ?? 0,
-    phaseType: normalizeText(phase.phaseType),
-  }));
-
-  return {
-    startDate: formatDate(schedule?.scheduleStartDate ?? schedule?.programStartDate),
-    endDate: formatDate(schedule?.scheduleEndDate ?? schedule?.programEndDate),
-    totalCompetencies: schedule?.totalCompetencies ?? competencies.length,
-    totalPhases: schedule?.totalPhases ?? phases.length,
-    totalLearningActivities: schedule?.totalLearningActivities ?? 0,
-    totalEvidences: schedule?.totalEvidences ?? 0,
-    totalWeeks: schedule?.totalWeeks ?? 0,
-    competencies,
-    phases,
-  };
-};
+const buildPdfTemplateData = buildScheduleExportData;
 
 const buildGeneralHtml = async (schedule) => {
   const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
