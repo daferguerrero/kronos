@@ -152,6 +152,22 @@ describe("Asignación de fechas a cada fase", () => {
       expectedStart.toISOString().substring(0, 10),
     );
   });
+
+  it("alinea las fases al día de inicio seleccionado", () => {
+    const result = concurrencyPlannerService.scheduleExecutionPhases(
+      [
+        { phase: "CONCURRENT", weeks: 1 },
+        { phase: "TECHNICAL_ONLY", weeks: 1 },
+      ],
+      new Date(2026, 1, 3),
+      { weekStartDay: "TUESDAY" },
+    );
+
+    assert.equal(result[0].startDate.getDay(), 2);
+    assert.equal(result[0].endDate.getDay(), 1);
+    assert.equal(result[1].startDate.getDay(), 2);
+    assert.equal(result[1].endDate.getDay(), 1);
+  });
 })
 
 describe("construcción del plan de concurrencia con fases y fechas programadas", () => {

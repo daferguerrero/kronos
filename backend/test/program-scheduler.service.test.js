@@ -308,4 +308,30 @@ describe("program-scheduler", () => {
     assert.equal(result.totalDays, 21);
     assert.equal(result.totalEvidences, 5);
   });
+
+  it("propaga el ciclo semanal seleccionado hasta las evidencias", () => {
+    const result = programSchedulerService.schedule(
+      [
+        {
+          competencyCode: "220501092",
+          competencyType: "TECHNICAL",
+          learningActivities: [
+            {
+              learningActivityCode: "GA1-220501092-AA1",
+              estimatedWeeks: 1,
+              evidences: ["GA1-220501092-AA1-EV01"],
+            },
+          ],
+        },
+      ],
+      new Date(2026, 1, 3),
+      { weekStartDay: "MONDAY" },
+    );
+
+    const activity = result.competencies[0].learningActivities[0];
+
+    assert.equal(activity.startDate.getDay(), 1);
+    assert.equal(activity.endDate.getDay(), 0);
+    assert.deepEqual(activity.evidences, ["GA1-220501092-AA1-EV01"]);
+  });
 });

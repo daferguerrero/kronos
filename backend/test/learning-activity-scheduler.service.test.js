@@ -110,4 +110,37 @@ describe("learning-activity-scheduler", () =>{
     assert.equal(result[0].totalEvidences, 3);
     assert.equal(result[0].evidences.length, 3);
   });
+
+  it("alinea las actividades y sus evidencias al ciclo seleccionado", () => {
+    const activities = [
+      {
+        learningActivityCode: "GA1-220501092-AA1",
+        estimatedWeeks: 1,
+        evidences: ["GA1-220501092-AA1-EV01"],
+      },
+      {
+        learningActivityCode: "GA1-220501092-AA2",
+        estimatedWeeks: 1,
+        evidences: ["GA1-220501092-AA2-EV01"],
+      },
+    ];
+
+    const result = learningActivitySchedulerService.schedule(
+      activities,
+      new Date(2026, 1, 3),
+      { weekStartDay: "MONDAY" },
+    );
+
+    assert.equal(result[0].startDate.getDay(), 1);
+    assert.equal(result[0].endDate.getDay(), 0);
+    assert.equal(result[1].startDate.getDay(), 1);
+    assert.equal(
+      result[1].startDate.getTime(),
+      result[0].endDate.getTime() + 86400000,
+    );
+    assert.deepEqual(result.map((activity) => activity.evidences), [
+      ["GA1-220501092-AA1-EV01"],
+      ["GA1-220501092-AA2-EV01"],
+    ]);
+  });
 })
