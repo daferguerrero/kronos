@@ -99,4 +99,25 @@ describe ("technical-scheduler", () => {
     assert.equal(result[0].totalDays, 21);
   });
 
+  it("limita competencias a la fecha de cierre académico", () => {
+    const result = technicalSchedulerService.schedule(
+      [
+        {
+          competencyCode: "220501092",
+          estimatedWeeks: 2,
+        },
+        {
+          competencyCode: "220501093",
+          estimatedWeeks: 1,
+        },
+      ],
+      new Date(2026, 5, 1),
+      { scheduleDeadline: new Date(2026, 5, 10) },
+    );
+
+    assert.equal(result[0].endDate.toISOString().substring(0, 10), "2026-06-10");
+    assert.equal(result[0].scheduleAdjusted, true);
+    assert.equal(result[1].scheduleStatus, "UNSCHEDULED");
+  });
+
 })

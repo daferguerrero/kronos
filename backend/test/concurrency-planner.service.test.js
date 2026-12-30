@@ -168,6 +168,21 @@ describe("Asignación de fechas a cada fase", () => {
     assert.equal(result[1].startDate.getDay(), 2);
     assert.equal(result[1].endDate.getDay(), 1);
   });
+
+  it("limita las fases al cierre académico y marca las que quedan fuera", () => {
+    const result = concurrencyPlannerService.scheduleExecutionPhases(
+      [
+        { phase: "CONCURRENT", weeks: 2 },
+        { phase: "TECHNICAL_ONLY", weeks: 1 },
+      ],
+      new Date(2026, 5, 1),
+      { scheduleDeadline: new Date(2026, 5, 10) },
+    );
+
+    assert.equal(result[0].endDate.toISOString().substring(0, 10), "2026-06-10");
+    assert.equal(result[0].scheduleAdjusted, true);
+    assert.equal(result[1].scheduleStatus, "UNSCHEDULED");
+  });
 })
 
 describe("construcción del plan de concurrencia con fases y fechas programadas", () => {

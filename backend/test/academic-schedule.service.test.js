@@ -64,4 +64,44 @@ describe ("academicScheduleService", () => {
     assert.equal(dateOnly(result.startDate), "2026-12-14");
     assert.equal(dateOnly(result.endDate), "2027-02-07");
   });
+
+  it("limita el rango a la fecha de cierre programable y lo marca ajustado", () => {
+    const result = academicScheduleService.calculateRange(
+      new Date(2026, 5, 1),
+      2,
+      {
+        weekStartDay: "MONDAY",
+        scheduleDeadline: new Date(2026, 5, 10),
+      },
+    );
+
+    assert.equal(dateOnly(result.startDate), "2026-06-01");
+    assert.equal(dateOnly(result.endDate), "2026-06-10");
+    assert.equal(result.scheduleAdjusted, true);
+  });
+
+  it("no programa rangos que comienzan después de la fecha límite", () => {
+    const result = academicScheduleService.calculateRange(
+      new Date(2026, 5, 11),
+      1,
+      { scheduleDeadline: new Date(2026, 5, 10) },
+    );
+
+    assert.equal(result.startDate, null);
+    assert.equal(result.endDate, null);
+    assert.equal(result.scheduleStatus, "UNSCHEDULED");
+  });
+
+  it("rechaza una fecha límite inválida", () => {
+    assert.throws(
+      () =>
+        academicScheduleService.calculateRange(new Date(2026, 5, 1), 1, {
+          scheduleDeadline: "invalid",
+        }),
+      {
+        name: "RangeError",
+        message: "La fecha límite programable no es válida.",
+      },
+    );
+  });
 })

@@ -1,7 +1,7 @@
 import competencySchedulerService from "./competency-scheduler.service.js";
 
 // Programa las competencias secuencialmente y evita solapamientos entre ellas.
-const schedule = (competencies, startDate, { weekStartDay } = {}) => {
+const schedule = (competencies, startDate, options = {}) => {
   const scheduled = [];
 
   let currentDate = new Date(startDate);
@@ -10,12 +10,15 @@ const schedule = (competencies, startDate, { weekStartDay } = {}) => {
     const scheduledCompetency = competencySchedulerService.schedule(
       competency,
       currentDate,
-      { weekStartDay },
+      options,
     );
 
     scheduled.push(scheduledCompetency);
-    currentDate = new Date(scheduledCompetency.endDate);
-    currentDate.setDate(currentDate.getDate() + 1);
+
+    if (scheduledCompetency.endDate) {
+      currentDate = new Date(scheduledCompetency.endDate);
+      currentDate.setDate(currentDate.getDate() + 1);
+    }
   }
 
   const totalCompetencies = scheduled.length;
@@ -36,15 +39,31 @@ const schedule = (competencies, startDate, { weekStartDay } = {}) => {
     (total, competency) => total + (competency.totalEvidences || 0),
     0,
   );
+  const scheduledCompetencies = scheduled.filter(
+    (competency) => competency.endDate,
+  );
+  const scheduleAdjusted = scheduled.some(
+    (competency) => competency.scheduleAdjusted,
+  );
+  const unplannedLearningActivities = scheduled.reduce(
+    (total, competency) =>
+      total + competency.unplannedLearningActivities,
+    0,
+  );
 
   return {
-    startDate: scheduled[0]?.startDate,
-    endDate: scheduled[scheduled.length - 1]?.endDate,
+    startDate: scheduledCompetencies[0]?.startDate,
+    endDate: scheduledCompetencies[scheduledCompetencies.length - 1]?.endDate,
     totalCompetencies,
     totalLearningActivities,
     totalWeeks,
     totalDays,
     totalEvidences,
+    scheduleAdjusted,
+    unplannedLearningActivities,
+    ...(options.scheduleDeadline
+      ? { scheduleDeadline: new Date(options.scheduleDeadline) }
+      : {}),
     competencies: scheduled,
   };
 };

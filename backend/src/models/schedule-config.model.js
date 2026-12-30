@@ -5,6 +5,7 @@ class ScheduleConfig {
     startTrainingDate,
     endProgramDate,
     weekStartDay,
+    scheduleDeadline,
   }) {
     this.ficha = ficha;
 
@@ -15,6 +16,8 @@ class ScheduleConfig {
     this.endProgramDate = endProgramDate;
 
     this.weekStartDay = weekStartDay;
+
+    this.scheduleDeadline = scheduleDeadline;
   }
 }
 

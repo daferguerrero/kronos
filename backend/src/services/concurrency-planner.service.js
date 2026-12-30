@@ -58,7 +58,7 @@ const buildExecutionPhases = ({ technicalWeeks, transversalWeeks }) => {
 const scheduleExecutionPhases = (
   phases,
   startDate,
-  { weekStartDay } = {},
+  options = {},
 ) => {
   const scheduled = [];
 
@@ -68,14 +68,22 @@ const scheduleExecutionPhases = (
     const range = academicScheduleService.calculateRange(
       currentDate,
       phase.weeks,
-      { weekStartDay },
+      options,
     );
 
     scheduled.push({
       ...phase,
       startDate: range.startDate,
       endDate: range.endDate,
+      ...(range.scheduleStatus
+        ? { scheduleStatus: range.scheduleStatus }
+        : {}),
+      ...(range.scheduleAdjusted ? { scheduleAdjusted: true } : {}),
     });
+
+    if (range.scheduleStatus === "UNSCHEDULED") {
+      continue;
+    }
 
     currentDate = new Date(range.endDate);
     currentDate.setDate(currentDate.getDate() + 1);
@@ -107,15 +115,28 @@ const buildScheduledConcurrencyPlan = (
     0,
   );
 
-  const startPlanDate = scheduledPhases[0]?.startDate;
-
-  const endPlanDate = scheduledPhases[scheduledPhases.length - 1]?.endDate;
+  const schedulablePhases = scheduledPhases.filter(
+    (phase) => phase.scheduleStatus !== "UNSCHEDULED",
+  );
+  const startPlanDate = schedulablePhases[0]?.startDate;
+  const endPlanDate = schedulablePhases[schedulablePhases.length - 1]?.endDate;
+  const scheduleAdjusted = schedulablePhases.some(
+    (phase) => phase.scheduleAdjusted,
+  );
+  const unplannedPhases = scheduledPhases.filter(
+    (phase) => phase.scheduleStatus === "UNSCHEDULED",
+  ).length;
 
   return {
     ...plan,
     totalWeeks,
     startPlanDate,
     endPlanDate,
+    scheduleAdjusted,
+    unplannedPhases,
+    ...(options.scheduleDeadline
+      ? { scheduleDeadline: new Date(options.scheduleDeadline) }
+      : {}),
     phases: scheduledPhases,
   };
 };
