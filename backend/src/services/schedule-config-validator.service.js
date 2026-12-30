@@ -20,7 +20,9 @@ const validate = (config) => {
     errors.push("La fecha final del programa es obligatoria.");
   }
 
-  if (config.weekStartDay && !WEEK_DAYS.includes(config.weekStartDay)) {
+  if (!config.weekStartDay) {
+    errors.push("El día de inicio de semana es obligatorio.");
+  } else if (!WEEK_DAYS.includes(config.weekStartDay)) {
     errors.push("El día de inicio de semana no es válido.");
   }
 

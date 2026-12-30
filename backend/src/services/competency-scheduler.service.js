@@ -1,10 +1,11 @@
 import learningActivitySchedulerService from "./learning-activity-scheduler.service.js";
 
 // Programa las actividades de la competencia y establece sus fechas de inicio y fin.
-const schedule = (competency, startDate) => {
+const schedule = (competency, startDate, { weekStartDay } = {}) => {
   const scheduledActivities = learningActivitySchedulerService.schedule(
     competency.learningActivities,
     startDate,
+    { weekStartDay },
   );
 
   const totalLearningActivities = scheduledActivities.length;

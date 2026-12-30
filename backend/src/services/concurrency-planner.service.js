@@ -55,7 +55,11 @@ const buildExecutionPhases = ({ technicalWeeks, transversalWeeks }) => {
 };
 
 // Asigna fechas consecutivas a cada fase a partir de una fecha inicial.
-const scheduleExecutionPhases = (phases, startDate) => {
+const scheduleExecutionPhases = (
+  phases,
+  startDate,
+  { weekStartDay } = {},
+) => {
   const scheduled = [];
 
   let currentDate = new Date(startDate);
@@ -64,6 +68,7 @@ const scheduleExecutionPhases = (phases, startDate) => {
     const range = academicScheduleService.calculateRange(
       currentDate,
       phase.weeks,
+      { weekStartDay },
     );
 
     scheduled.push({
@@ -83,6 +88,7 @@ const scheduleExecutionPhases = (phases, startDate) => {
 const buildScheduledConcurrencyPlan = (
   { technicalWeeks, transversalWeeks },
   startDate,
+  options = {},
 ) => {
   const plan = buildConcurrencyPlan({
     technicalWeeks,
@@ -94,7 +100,7 @@ const buildScheduledConcurrencyPlan = (
     transversalWeeks,
   });
 
-  const scheduledPhases = scheduleExecutionPhases(phases, startDate);
+  const scheduledPhases = scheduleExecutionPhases(phases, startDate, options);
 
   const totalWeeks = scheduledPhases.reduce(
     (total, phase) => total + phase.weeks,
@@ -147,6 +153,7 @@ const buildConcurrencySummary = (plan) => {
 const createConcurrentSchedule = (
   { technicalWeeks, transversalWeeks, competencies },
   startDate,
+  options = {},
 ) => {
   const scheduledPlan = buildScheduledConcurrencyPlan(
     {
@@ -154,6 +161,7 @@ const createConcurrentSchedule = (
       transversalWeeks,
     },
     startDate,
+    options,
   );
 
   const planWithCompetencies = attachCompetenciesToPlan(

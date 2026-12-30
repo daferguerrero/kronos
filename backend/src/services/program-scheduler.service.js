@@ -1,7 +1,7 @@
 import competencySchedulerService from "./competency-scheduler.service.js";
 
 // Programa las competencias secuencialmente y evita solapamientos entre ellas.
-const schedule = (competencies, startDate) => {
+const schedule = (competencies, startDate, { weekStartDay } = {}) => {
   const scheduled = [];
 
   let currentDate = new Date(startDate);
@@ -10,6 +10,7 @@ const schedule = (competencies, startDate) => {
     const scheduledCompetency = competencySchedulerService.schedule(
       competency,
       currentDate,
+      { weekStartDay },
     );
 
     scheduled.push(scheduledCompetency);

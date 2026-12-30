@@ -1,7 +1,7 @@
 import academicScheduleService from "./academic-schedule.service.js";
 
 // Programa las competencias secuencialmente y calcula sus fechas y duración total.
-const schedule = (competencies, startDate) => {
+const schedule = (competencies, startDate, { weekStartDay } = {}) => {
   const scheduled = [];
 
   let currentDate = new Date(startDate);
@@ -10,6 +10,7 @@ const schedule = (competencies, startDate) => {
     const range = academicScheduleService.calculateRange(
       currentDate,
       competency.estimatedWeeks,
+      { weekStartDay },
     );
 
     const totalDays = Math.ceil(competency.estimatedWeeks * 7);
