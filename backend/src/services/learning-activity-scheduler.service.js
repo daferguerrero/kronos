@@ -1,7 +1,7 @@
 import academicScheduleService from "./academic-schedule.service.js";
 
 // Programa las actividades secuencialmente y calcula sus fechas y duración total.
-const schedule = (learningActivities, startDate) => {
+const schedule = (learningActivities, startDate, { weekStartDay } = {}) => {
   const scheduled = [];
 
   let currentDate = new Date(startDate);
@@ -10,6 +10,7 @@ const schedule = (learningActivities, startDate) => {
     const range = academicScheduleService.calculateRange(
       currentDate,
       activity.estimatedWeeks,
+      { weekStartDay },
     );
 
     const totalDays = activity.estimatedWeeks * 7;
