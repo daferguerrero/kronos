@@ -19,14 +19,16 @@ describe("POST /schedule-config", () => {
             ficha: "123456",
             startProgramDate: "2026-01-05",
             startTrainingDate: "2026-01-12",
-            endProgramDate: "2026-06-30",
+            endProgramDate: "2027-06-30",
             weekStartDay: "SUNDAY",
           }),
         },
       );
 
       assert.equal(response.status, 201);
-      assert.equal((await response.json()).weekStartDay, "SUNDAY");
+      const config = await response.json();
+      assert.equal(config.weekStartDay, "SUNDAY");
+      assert.equal(config.scheduleDeadline.substring(0, 10), "2026-12-07");
     } finally {
       await new Promise((resolve, reject) => {
         server.close((error) => error ? reject(error) : resolve());

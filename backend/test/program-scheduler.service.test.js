@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import programSchedulerService from "../src/services/program-scheduler.service.js";
+import scheduleConfigService from "../src/services/schedule-config.service.js";
 
 describe("program-scheduler", () => {
   it("filtra las competencias por tipo", () => {
@@ -333,5 +334,45 @@ describe("program-scheduler", () => {
     assert.equal(activity.startDate.getDay(), 1);
     assert.equal(activity.endDate.getDay(), 0);
     assert.deepEqual(activity.evidences, ["GA1-220501092-AA1-EV01"]);
+  });
+
+  it("reserva el cierre académico y marca las actividades no programables", () => {
+    const config = scheduleConfigService.create({
+      ficha: "123456",
+      startProgramDate: "2026-06-01",
+      startTrainingDate: "2026-06-01",
+      endProgramDate: "2027-01-17",
+      weekStartDay: "MONDAY",
+    });
+    const result = programSchedulerService.schedule(
+      [
+        {
+          competencyCode: "220501092",
+          competencyType: "TECHNICAL",
+          learningActivities: [
+            { learningActivityCode: "AA1", estimatedWeeks: 1, evidences: ["EV1"] },
+            { learningActivityCode: "AA2", estimatedWeeks: 1, evidences: ["EV2"] },
+            { learningActivityCode: "AA3", estimatedWeeks: 1, evidences: ["EV3"] },
+          ],
+        },
+      ],
+      new Date(2026, 6, 1),
+      config,
+    );
+
+    const activities = result.competencies[0].learningActivities;
+
+    assert.equal(
+      result.scheduleDeadline.toISOString().substring(0, 10),
+      "2026-07-10",
+    );
+    assert.equal(result.endDate.toISOString().substring(0, 10), "2026-07-10");
+    assert.equal(result.scheduleAdjusted, true);
+    assert.equal(result.unplannedLearningActivities, 2);
+    assert.equal(activities[0].scheduleAdjusted, true);
+    assert.equal(activities[1].scheduleStatus, "UNSCHEDULED");
+    assert.equal(activities[1].startDate, null);
+    assert.equal(activities[2].scheduleStatus, "UNSCHEDULED");
+    assert.equal(activities[2].startDate, null);
   });
 });

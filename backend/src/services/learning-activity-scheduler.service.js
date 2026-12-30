@@ -1,7 +1,7 @@
 import academicScheduleService from "./academic-schedule.service.js";
 
 // Programa las actividades secuencialmente y calcula sus fechas y duración total.
-const schedule = (learningActivities, startDate, { weekStartDay } = {}) => {
+const schedule = (learningActivities, startDate, options = {}) => {
   const scheduled = [];
 
   let currentDate = new Date(startDate);
@@ -10,8 +10,18 @@ const schedule = (learningActivities, startDate, { weekStartDay } = {}) => {
     const range = academicScheduleService.calculateRange(
       currentDate,
       activity.estimatedWeeks,
-      { weekStartDay },
+      options,
     );
+
+    if (range.scheduleStatus === "UNSCHEDULED") {
+      scheduled.push({
+        ...activity,
+        startDate: null,
+        endDate: null,
+        scheduleStatus: range.scheduleStatus,
+      });
+      continue;
+    }
 
     const totalDays = activity.estimatedWeeks * 7;
 
@@ -20,6 +30,7 @@ const schedule = (learningActivities, startDate, { weekStartDay } = {}) => {
       startDate: range.startDate,
       endDate: range.endDate,
       totalDays,
+      ...(range.scheduleAdjusted ? { scheduleAdjusted: true } : {}),
     });
 
     currentDate = new Date(range.endDate);
