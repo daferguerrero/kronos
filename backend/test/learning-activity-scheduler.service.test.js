@@ -143,4 +143,40 @@ describe("learning-activity-scheduler", () =>{
       ["GA1-220501092-AA2-EV01"],
     ]);
   });
+
+  it("ajusta la última actividad al cierre y deja las posteriores sin programar", () => {
+    const activities = [
+      {
+        learningActivityCode: "GA1-220501092-AA1",
+        estimatedWeeks: 1,
+        evidences: ["EV01"],
+      },
+      {
+        learningActivityCode: "GA1-220501092-AA2",
+        estimatedWeeks: 1,
+        evidences: ["EV02"],
+      },
+      {
+        learningActivityCode: "GA1-220501092-AA3",
+        estimatedWeeks: 1,
+        evidences: ["EV03"],
+      },
+    ];
+
+    const result = learningActivitySchedulerService.schedule(
+      activities,
+      new Date(2026, 5, 1),
+      {
+        weekStartDay: "MONDAY",
+        scheduleDeadline: new Date(2026, 5, 10),
+      },
+    );
+
+    assert.equal(result[1].endDate.toISOString().substring(0, 10), "2026-06-10");
+    assert.equal(result[1].scheduleAdjusted, true);
+    assert.equal(result[2].startDate, null);
+    assert.equal(result[2].endDate, null);
+    assert.equal(result[2].scheduleStatus, "UNSCHEDULED");
+    assert.deepEqual(result[2].evidences, ["EV03"]);
+  });
 })
