@@ -31,9 +31,20 @@ const buildGeneralSchedule = ({
 
   const programDurationWeeks = Math.ceil(programDurationDays / 7);
 
-  const scheduleStartDate = phases[0]?.startDate ?? programStartDate;
-
-  const scheduleEndDate = phases[phases.length - 1]?.endDate ?? programEndDate;
+  const firstScheduledPhase = phases.find(
+    (phase) => phase.phaseStartDate ?? phase.startDate,
+  );
+  const lastScheduledPhase = [...phases]
+    .reverse()
+    .find((phase) => phase.phaseEndDate ?? phase.endDate);
+  const scheduleStartDate =
+    firstScheduledPhase?.phaseStartDate ??
+    firstScheduledPhase?.startDate ??
+    programStartDate;
+  const scheduleEndDate =
+    lastScheduledPhase?.phaseEndDate ??
+    lastScheduledPhase?.endDate ??
+    programEndDate;
 
   const technicalCompetencyPercentage =
     competencies.length > 0

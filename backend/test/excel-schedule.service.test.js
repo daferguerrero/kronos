@@ -48,6 +48,23 @@ describe("ExcelScheduleService", () => {
     assert.equal(result[0].value, 5);
   });
 
+  it("incluye las fechas de inducción y etapas en el resumen", () => {
+    const result = excelScheduleService.buildExcelSummaryRows({
+      programStartDate: new Date(2026, 11, 10),
+      startTrainingDate: new Date(2026, 11, 10),
+      inductionEndDate: new Date(2026, 11, 23),
+      lectiveStageEndDate: new Date(2028, 8, 9),
+      productiveStageStartDate: new Date(2028, 8, 10),
+      productiveStageEndDate: new Date(2029, 2, 9),
+      scheduleDeadline: new Date(2028, 8, 2),
+    });
+
+    assert.equal(result.find(({ metric }) => metric === "Fin de inducción").value, "2026-12-23");
+    assert.equal(result.find(({ metric }) => metric === "Fin etapa lectiva").value, "2028-09-09");
+    assert.equal(result.find(({ metric }) => metric === "Fin etapa productiva").value, "2029-03-09");
+    assert.equal(result.find(({ metric }) => metric === "Límite de programación").value, "2028-09-02");
+  });
+
   // Comprueba que los indicadores ausentes del resumen tengan valor cero.
   it("genera resumen con valores por defecto", () => {
     const result = excelScheduleService.buildExcelSummaryRows({});

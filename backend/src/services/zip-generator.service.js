@@ -3,6 +3,11 @@ import archiver from "archiver";
 import excelScheduleService from "./excel-schedule.service.js";
 import pdfGeneratorService from "./pdf-generator.service.js";
 import htmlGeneratorService from "./html-generator.service.js";
+import {
+  getNumberedPhases,
+  getPhaseByNumber,
+  hasValidPhaseStructure,
+} from "../utils/schedule-phases.js";
 
 const normalizeFileNamePart = (value) => {
   if (value === null || value === undefined || String(value).trim() === "") {
@@ -35,7 +40,7 @@ const generateGeneralExcelBuffer = async (schedule) => {
 };
 
 const generatePhaseExcelBuffer = async (schedule, phaseNumber) => {
-  const phase = schedule?.phases?.[phaseNumber - 1];
+  const phase = getPhaseByNumber(schedule, phaseNumber);
   if (!phase) {
     throw new Error(`La fase ${phaseNumber} no existe.`);
   }
@@ -63,10 +68,16 @@ const collectPackageFiles = async (schedule) => {
     throw new Error("El cronograma es obligatorio.");
   }
 
-  if (!Array.isArray(schedule.phases) || schedule.phases.length !== 4) {
-    throw new Error("El cronograma debe contener exactamente cuatro fases.");
+  if (!hasValidPhaseStructure(schedule)) {
+    throw new Error(
+      "El cronograma debe contener cuatro fases académicas y como máximo una Fase 0.",
+    );
   }
 
+  const pdfPackage = await pdfGeneratorService.generatePdfPackage(schedule);
+  const phasePdfs = new Map(
+    pdfPackage.phases.map((phase) => [phase.phaseNumber, phase.buffer]),
+  );
   const files = [
     {
       fileName: "CronogramaGeneral.xlsx",
@@ -74,7 +85,7 @@ const collectPackageFiles = async (schedule) => {
     },
     {
       fileName: "CronogramaGeneral.pdf",
-      buffer: await pdfGeneratorService.generateGeneralPdf(schedule),
+      buffer: pdfPackage.general,
     },
     {
       fileName: htmlGeneratorService.buildHtmlFileName(),
@@ -82,7 +93,7 @@ const collectPackageFiles = async (schedule) => {
     },
   ];
 
-  for (let phaseNumber = 1; phaseNumber <= 4; phaseNumber += 1) {
+  for (const { number: phaseNumber } of getNumberedPhases(schedule)) {
     files.push(
       {
         fileName: `CronogramaFase${phaseNumber}.xlsx`,
@@ -90,10 +101,7 @@ const collectPackageFiles = async (schedule) => {
       },
       {
         fileName: `CronogramaFase${phaseNumber}.pdf`,
-        buffer: await pdfGeneratorService.generatePhasePdf(
-          schedule,
-          phaseNumber,
-        ),
+        buffer: phasePdfs.get(phaseNumber),
       },
     );
   }
