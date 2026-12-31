@@ -62,7 +62,7 @@ describe ("academicScheduleService", () => {
     );
 
     assert.equal(dateOnly(result.startDate), "2026-12-14");
-    assert.equal(dateOnly(result.endDate), "2027-02-07");
+    assert.equal(dateOnly(result.endDate), "2027-02-06");
   });
 
   it("limita el rango a la fecha de cierre programable y lo marca ajustado", () => {
@@ -102,6 +102,24 @@ describe ("academicScheduleService", () => {
         name: "RangeError",
         message: "La fecha límite programable no es válida.",
       },
+    );
+  });
+
+  it("divide los rangos en periodos antes y después del receso", () => {
+    const periods = academicScheduleService.splitRangeByInstitutionalRecess(
+      new Date(2026, 11, 14),
+      new Date(2027, 1, 6),
+    );
+
+    assert.deepEqual(
+      periods.map(({ startDate, endDate }) => [
+        dateOnly(startDate),
+        dateOnly(endDate),
+      ]),
+      [
+        ["2026-12-14", "2026-12-14"],
+        ["2027-02-01", "2027-02-06"],
+      ],
     );
   });
 })

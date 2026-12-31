@@ -10,13 +10,31 @@ const parseCalendarDate = (date) => {
   return new Date(date);
 };
 
+const subtractCalendarMonths = (date, months) => {
+  const targetMonth = date.getMonth() - months;
+  const targetYear = date.getFullYear() + Math.floor(targetMonth / 12);
+  const normalizedMonth = ((targetMonth % 12) + 12) % 12;
+  const lastDayOfTargetMonth = new Date(
+    targetYear,
+    normalizedMonth + 1,
+    0,
+  ).getDate();
+
+  return new Date(
+    targetYear,
+    normalizedMonth,
+    Math.min(date.getDate(), lastDayOfTargetMonth),
+  );
+};
+
 // Calcula las fechas de las etapas lectiva y productiva a partir del fin del programa.
 const calculate = ({ endProgramDate }) => {
   const productiveStageEndDate = parseCalendarDate(endProgramDate);
 
-  const lectiveStageEndDate = parseCalendarDate(endProgramDate);
-
-  lectiveStageEndDate.setMonth(lectiveStageEndDate.getMonth() - 6);
+  const lectiveStageEndDate = subtractCalendarMonths(
+    productiveStageEndDate,
+    6,
+  );
 
   const scheduleDeadline = deadlineService.calculate(lectiveStageEndDate);
 

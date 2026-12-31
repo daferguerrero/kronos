@@ -81,6 +81,32 @@ describe("cronograma de fases", () => {
       ],
     });
 
+    it("conserva el fin de fase cuando hay competencias no programadas al final", () => {
+      const result = phaseScheduleService.buildPhaseSchedule({
+        phase: "ANÁLISIS",
+        competencies: [
+          {
+            startDate: new Date(2026, 1, 2),
+            endDate: new Date(2026, 1, 20),
+          },
+          {
+            startDate: null,
+            endDate: null,
+            scheduleStatus: "UNSCHEDULED",
+          },
+        ],
+      });
+
+      assert.equal(
+        result.phaseStartDate.toISOString().substring(0, 10),
+        "2026-02-02",
+      );
+      assert.equal(
+        result.phaseEndDate.toISOString().substring(0, 10),
+        "2026-02-20",
+      );
+    });
+
     assert.equal(result.phaseEndDate.toISOString().substring(0, 10),
       "2026-03-10",
     );

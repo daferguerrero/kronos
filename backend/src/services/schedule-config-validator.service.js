@@ -1,7 +1,7 @@
 import { WEEK_DAYS } from "../utils/week-days.js";
 
 // Valida la configuración del cronograma y devuelve los mensajes de error encontrados.
-const validate = (config) => {
+const validate = (config, { requireEndProgramDate = true } = {}) => {
   const errors = [];
 
   if (!config.ficha) {
@@ -16,7 +16,7 @@ const validate = (config) => {
     errors.push("La fecha de inicio de formación es obligatoria.");
   }
 
-  if (!config.endProgramDate) {
+  if (requireEndProgramDate && !config.endProgramDate) {
     errors.push("La fecha final del programa es obligatoria.");
   }
 

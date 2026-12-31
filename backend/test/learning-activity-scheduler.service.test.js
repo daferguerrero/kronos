@@ -3,6 +3,8 @@ import { describe, it } from "node:test";
 
 import learningActivitySchedulerService from "../src/services/learning-activity-scheduler.service.js";
 
+const dateOnly = (date) => date.toISOString().substring(0, 10);
+
 describe("learning-activity-scheduler", () =>{
   it("programa actividades de aprendizaje secuencialmente", () => {
     const activities = [
@@ -142,6 +144,33 @@ describe("learning-activity-scheduler", () =>{
       ["GA1-220501092-AA1-EV01"],
       ["GA1-220501092-AA2-EV01"],
     ]);
+  });
+
+  it("divide una actividad cruzada por el receso y conserva su duración", () => {
+    const [activity] = learningActivitySchedulerService.schedule(
+      [
+        {
+          learningActivityCode: "GA1-220501092-AA1",
+          estimatedWeeks: 1,
+        },
+      ],
+      new Date(2026, 11, 8),
+      { weekStartDay: "MONDAY" },
+    );
+
+    assert.equal(activity.totalDays, 7);
+    assert.equal(dateOnly(activity.startDate), "2026-12-14");
+    assert.equal(dateOnly(activity.endDate), "2027-02-06");
+    assert.deepEqual(
+      activity.schedulePeriods.map(({ startDate, endDate }) => [
+        dateOnly(startDate),
+        dateOnly(endDate),
+      ]),
+      [
+        ["2026-12-14", "2026-12-14"],
+        ["2027-02-01", "2027-02-06"],
+      ],
+    );
   });
 
   it("ajusta la última actividad al cierre y deja las posteriores sin programar", () => {

@@ -1,5 +1,39 @@
 import academicDateService from "./academic-date.service.js";
+import { isHolidayPeriod } from "../utils/academic-calendar.js";
 import weekCycle from "../utils/week-cycle.js";
+
+const splitRangeByInstitutionalRecess = (startDate, endDate) => {
+  if (!startDate || !endDate || startDate > endDate) {
+    return [];
+  }
+
+  const periods = [];
+  let periodStart;
+  let previousDate;
+
+  for (
+    let currentDate = new Date(startDate);
+    currentDate <= endDate;
+    currentDate.setDate(currentDate.getDate() + 1)
+  ) {
+    if (isHolidayPeriod(currentDate)) {
+      if (periodStart) {
+        periods.push({ startDate: periodStart, endDate: previousDate });
+        periodStart = undefined;
+      }
+    } else if (!periodStart) {
+      periodStart = new Date(currentDate);
+    }
+
+    previousDate = new Date(currentDate);
+  }
+
+  if (periodStart) {
+    periods.push({ startDate: periodStart, endDate: new Date(endDate) });
+  }
+
+  return periods;
+};
 
 const applyScheduleDeadline = ({ startDate, endDate }, scheduleDeadline) => {
   if (!scheduleDeadline) {
@@ -52,19 +86,10 @@ const calculateRange = (
     if (!Number.isFinite(academicDays) || academicDays <= 0) {
       rangeEndDate = new Date(rangeStartDate);
     } else {
-      const cycleBoundary = academicDateService.addAcademicDays(
+      rangeEndDate = academicDateService.addAcademicDays(
         rangeStartDate,
-        academicDays,
+        academicDays - 1,
       );
-      const nextAcademicDate =
-        academicDateService.moveToNextAcademicDate(cycleBoundary);
-      const nextCycleStartDate = weekCycle.alignToWeekStart(
-        nextAcademicDate,
-        weekStartDay,
-      );
-
-      rangeEndDate = new Date(nextCycleStartDate);
-      rangeEndDate.setDate(rangeEndDate.getDate() - 1);
     }
   } else {
     rangeEndDate = academicDateService.addAcademicDays(
@@ -81,4 +106,5 @@ const calculateRange = (
 
 export default {
   calculateRange,
+  splitRangeByInstitutionalRecess,
 };

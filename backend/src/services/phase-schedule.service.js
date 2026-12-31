@@ -1,5 +1,12 @@
 // Construye el resumen del cronograma de una fase y sus competencias.
 const buildPhaseSchedule = ({ phase, competencies = [] }) => {
+  const competenciesWithStartDate = competencies.filter(
+    (competency) => competency.startDate,
+  );
+  const competenciesWithEndDate = competencies.filter(
+    (competency) => competency.endDate,
+  );
+
   const totalLearningActivities = competencies.reduce(
     (total, competency) => total + (competency.totalLearningActivities || 0), 0,
   );
@@ -12,9 +19,20 @@ const buildPhaseSchedule = ({ phase, competencies = [] }) => {
     (total, competency) => total + (competency.totalEvidences || 0), 0,
   );
 
-  const phaseStartDate = competencies[0]?.startDate;
-
-  const phaseEndDate = competencies[competencies.length - 1]?.endDate;
+  const phaseStartDate = competenciesWithStartDate.reduce(
+    (startDate, competency) =>
+      !startDate || competency.startDate < startDate
+        ? competency.startDate
+        : startDate,
+    undefined,
+  );
+  const phaseEndDate = competenciesWithEndDate.reduce(
+    (endDate, competency) =>
+      !endDate || competency.endDate > endDate
+        ? competency.endDate
+        : endDate,
+    undefined,
+  );
 
   const phaseDurationDays =
     phaseStartDate && phaseEndDate

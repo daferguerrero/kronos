@@ -57,4 +57,13 @@ describe("academic-stage", () => {
 
     assert.equal(dateOnly(result.scheduleDeadline), "2026-12-07");
   });
+
+  it("limita el día al mes de destino al restar seis meses", () => {
+    const result = academicStageService.calculate({
+      endProgramDate: new Date(2028, 2, 31),
+    });
+
+    assert.equal(dateOnly(result.lectiveStageEndDate), "2027-09-30");
+    assert.equal(dateOnly(result.productiveStageStartDate), "2027-10-01");
+  });
 });

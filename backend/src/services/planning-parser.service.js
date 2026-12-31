@@ -36,7 +36,7 @@ const parse = async (filePath) => {
 
         totalCompetencies: competencies.length,
 
-        competencies: competencies.slice(0, 2),
+        competencies,
       };
     });
 
@@ -97,12 +97,13 @@ const extractRecords = (sheet, firstDataRow, columns) => {
 
   for (let rowNumber = firstDataRow; rowNumber <= sheet.rowCount; rowNumber++) {
     const row = sheet.getRow(rowNumber);
+    const competencyCell = row.getCell(columns.competency);
 
     const phase = getCellText(row.getCell(columns.phase));
 
     const projectActivity = getCellText(row.getCell(columns.projectActivity));
 
-    const competency = getCellText(row.getCell(columns.competency));
+    const competency = getCellText(competencyCell);
 
     const learningOutcome = getCellText(row.getCell(columns.learningOutcome));
 
@@ -122,6 +123,9 @@ const extractRecords = (sheet, firstDataRow, columns) => {
       phase,
       projectActivity,
       competency,
+      competencyGroupId: competencyCell.isMerged
+        ? competencyCell.master.address
+        : competencyCell.address,
       learningOutcome,
       learningActivity,
       directHours,
@@ -224,11 +228,11 @@ const getCompetencyType = (competencyCode) =>
   competencyCode.startsWith("24") ? "TRANSVERSAL" : "TECHNICAL";
 
 const parseLearningActivity = (learningActivityText) => {
-  const [code, ...nameParts] = learningActivityText.split(" - ");
+  const match = learningActivityText.match(/^(.+?)\s*-\s+(.+)$/);
 
   return {
-    code: code?.trim() ?? "",
-    name: nameParts.join(" - ").trim(),
+    code: match ? match[1].trim() : learningActivityText.trim(),
+    name: match ? match[2].trim() : "",
   };
 };
 
@@ -248,7 +252,7 @@ const groupByCompetency = (records) => {
   for (const record of records) {
     const parsedCompetency = parseCompetency(record.competency);
 
-    const key = parsedCompetency.code;
+    const key = record.competencyGroupId;
 
     if (!map.has(key)) {
       map.set(key, {
@@ -317,7 +321,13 @@ const groupByLearningActivity = (records) => {
   return Array.from(map.values()).map((activity) => {
     const firstRecord = activity.records[0];
 
-    const evidences = extractEvidenceCodes(firstRecord.evidence);
+    const evidences = [
+      ...new Set(
+        activity.records.flatMap((record) =>
+          extractEvidenceCodes(record.evidence),
+        ),
+      ),
+    ];
 
     const parsedLearningActivity = parseLearningActivity(
       activity.learningActivity,
@@ -348,7 +358,7 @@ const groupByLearningActivity = (records) => {
 
       totalRecords: activity.records.length,
 
-      records: activity.records.slice(0, 3),
+      records: activity.records.map(({ competencyGroupId, ...record }) => record),
     };
   });
 };
