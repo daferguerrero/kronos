@@ -52,6 +52,20 @@
     </tbody>
   </table>
 
+  <h2>Etapas del programa</h2>
+  <table class="summary" aria-label="Etapas del programa">
+    <tbody>
+      {{#if programStartDate}}<tr><td><strong>Inicio del programa:</strong> {{programStartDate}}</td>{{/if}}
+      {{#if programEndDate}}<td><strong>Fin del programa:</strong> {{programEndDate}}</td></tr>{{/if}}
+      {{#if inductionStartDate}}<tr><td><strong>Inicio de inducción:</strong> {{inductionStartDate}}</td>{{/if}}
+      {{#if inductionEndDate}}<td><strong>Fin de inducción:</strong> {{inductionEndDate}}</td></tr>{{/if}}
+      {{#if lectiveStageEndDate}}<tr><td><strong>Fin etapa lectiva:</strong> {{lectiveStageEndDate}}</td>{{/if}}
+      {{#if productiveStageStartDate}}<td><strong>Inicio etapa productiva:</strong> {{productiveStageStartDate}}</td></tr>{{/if}}
+      {{#if productiveStageEndDate}}<tr><td colspan="2"><strong>Fin etapa productiva:</strong> {{productiveStageEndDate}}</td></tr>{{/if}}
+      {{#if scheduleDeadline}}<tr><td colspan="2"><strong>Límite de programación:</strong> {{scheduleDeadline}}</td></tr>{{/if}}
+    </tbody>
+  </table>
+
   <h2>Fases del cronograma</h2>
   <table class="data" aria-label="Fases del cronograma">
     <thead>

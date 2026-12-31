@@ -7,15 +7,17 @@ const schedule = (learningActivities, startDate, options = {}) => {
   let currentDate = new Date(startDate);
 
   for (const activity of learningActivities) {
+    const scheduledWeeks = activity.scheduledWeeks ?? activity.estimatedWeeks;
     const range = academicScheduleService.calculateRange(
       currentDate,
-      activity.estimatedWeeks,
+      scheduledWeeks,
       options,
     );
 
     if (range.scheduleStatus === "UNSCHEDULED") {
       scheduled.push({
         ...activity,
+        scheduledWeeks,
         startDate: null,
         endDate: null,
         scheduleStatus: range.scheduleStatus,
@@ -23,14 +25,21 @@ const schedule = (learningActivities, startDate, options = {}) => {
       continue;
     }
 
-    const totalDays = activity.estimatedWeeks * 7;
+    const totalDays = scheduledWeeks * 7;
 
     scheduled.push({
       ...activity,
+      scheduledWeeks,
       startDate: range.startDate,
       endDate: range.endDate,
+      schedulePeriods: academicScheduleService.splitRangeByInstitutionalRecess(
+        range.startDate,
+        range.endDate,
+      ),
       totalDays,
-      ...(range.scheduleAdjusted ? { scheduleAdjusted: true } : {}),
+      ...(range.scheduleAdjusted || scheduledWeeks < activity.estimatedWeeks
+        ? { scheduleAdjusted: true }
+        : {}),
     });
 
     currentDate = new Date(range.endDate);

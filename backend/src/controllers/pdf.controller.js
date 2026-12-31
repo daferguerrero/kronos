@@ -35,7 +35,7 @@ export const exportPhasePdf = async (req, res) => {
       });
     }
 
-    if (!Number.isInteger(phaseNumber) || phaseNumber < 1) {
+    if (!Number.isInteger(phaseNumber) || phaseNumber < 0) {
       return res.status(400).json({
         error: "El número de fase no es válido.",
       });

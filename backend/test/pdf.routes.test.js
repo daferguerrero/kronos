@@ -70,6 +70,55 @@ describe("POST /pdf/export", () => {
 });
 
 describe("POST /pdf/phases/:phaseNumber/export", () => {
+  it("exporta la Fase 0 de inducción", async () => {
+    const server = app.listen(0);
+
+    try {
+      await new Promise((resolve) => server.once("listening", resolve));
+      const address = server.address();
+      const response = await fetch(
+        `http://127.0.0.1:${address.port}/pdf/phases/0/export`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            phases: [
+              {
+                phase: "INDUCCIÓN (FASE 0)",
+                phaseType: "INDUCTION",
+                phaseStartDate: "2026-12-10",
+                phaseEndDate: "2026-12-23",
+                totalWeeks: 2,
+                competencies: [],
+              },
+              { phase: "ANÁLISIS", competencies: [] },
+              { phase: "PLANEACIÓN", competencies: [] },
+              { phase: "EJECUCIÓN", competencies: [] },
+              { phase: "EVALUACIÓN", competencies: [] },
+            ],
+          }),
+        },
+      );
+
+      assert.equal(response.status, 200);
+      assert.match(
+        response.headers.get("content-disposition"),
+        /filename="CronogramaFase0\.pdf"/,
+      );
+      assert.equal(
+        Buffer.from(await response.arrayBuffer())
+          .subarray(0, 4)
+          .toString("ascii"),
+        "%PDF",
+      );
+    } finally {
+      server.closeAllConnections();
+      await new Promise((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()));
+      });
+    }
+  });
+
   it("genera un PDF únicamente para la fase solicitada", async () => {
     const server = app.listen(0);
 

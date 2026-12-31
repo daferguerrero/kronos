@@ -111,10 +111,36 @@ describe("PdfGeneratorService", () => {
   });
 
   it("genera los nombres exactos de las cuatro fases", () => {
+    assert.equal(pdfGeneratorService.buildPhasePdfFileName(0), "CronogramaFase0.pdf");
     assert.equal(pdfGeneratorService.buildPhasePdfFileName(1), "CronogramaFase1.pdf");
     assert.equal(pdfGeneratorService.buildPhasePdfFileName(2), "CronogramaFase2.pdf");
     assert.equal(pdfGeneratorService.buildPhasePdfFileName(3), "CronogramaFase3.pdf");
     assert.equal(pdfGeneratorService.buildPhasePdfFileName(4), "CronogramaFase4.pdf");
+  });
+
+  it("construye el PDF de inducción como Fase 0", () => {
+    const data = pdfGeneratorService.buildPhasePdfTemplateData(
+      {
+        phases: [
+          {
+            phase: "INDUCCIÓN (FASE 0)",
+            phaseType: "INDUCTION",
+            phaseStartDate: "2026-12-10",
+            phaseEndDate: "2026-12-23",
+            phaseDurationWeeks: 2,
+            totalWeeks: 2,
+            competencies: [],
+          },
+          { phase: "ANÁLISIS", competencies: [] },
+        ],
+      },
+      0,
+    );
+
+    assert.equal(data.phaseName, "INDUCCIÓN (FASE 0)");
+    assert.equal(data.startDate, "2026-12-10");
+    assert.equal(data.endDate, "2026-12-23");
+    assert.equal(data.totalWeeks, 2);
   });
 
   it("incluye únicamente las competencias asignadas a la fase", () => {

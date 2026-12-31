@@ -40,6 +40,14 @@ describe("ZipGeneratorService", () => {
       fichaCode: "2834823",
       competencies: [],
       phases: [
+        {
+          phase: "INDUCCIÓN (FASE 0)",
+          phaseType: "INDUCTION",
+          phaseStartDate: "2026-01-01",
+          phaseEndDate: "2026-01-14",
+          totalWeeks: 2,
+          competencies: [],
+        },
         { phase: "ANÁLISIS", competencies: [] },
         { phase: "DISEÑO", competencies: [] },
         { phase: "DESARROLLO", competencies: [] },
@@ -55,6 +63,8 @@ describe("ZipGeneratorService", () => {
       "CronogramaGeneral.xlsx",
       "CronogramaGeneral.pdf",
       "CronogramaGeneral.html",
+      "CronogramaFase0.xlsx",
+      "CronogramaFase0.pdf",
       "CronogramaFase1.xlsx",
       "CronogramaFase1.pdf",
       "CronogramaFase2.xlsx",

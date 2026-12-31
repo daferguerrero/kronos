@@ -10,6 +10,11 @@ import {
   formatDate,
   normalizeText,
 } from "./schedule-export-data.service.js";
+import {
+  getNumberedPhases,
+  getPhaseByNumber,
+  hasValidPhaseStructure,
+} from "../utils/schedule-phases.js";
 
 const buildPdfTemplateData = buildScheduleExportData;
 
@@ -28,7 +33,7 @@ const buildPdfFileName = () => "CronogramaGeneral.pdf";
 
 const buildPhasePdfFileName = (phaseNumber) => {
   const number = Number(phaseNumber);
-  if (!Number.isInteger(number) || number < 1) {
+  if (!Number.isInteger(number) || number < 0) {
     throw new Error("El número de fase no es válido.");
   }
 
@@ -54,14 +59,13 @@ const normalizeCompetenciesForPdf = (competencies = []) =>
   }));
 
 const getPhaseForPdf = (schedule, phaseNumber) => {
-  const phases = Array.isArray(schedule?.phases) ? schedule.phases : [];
   const number = Number(phaseNumber);
 
-  if (!Number.isInteger(number) || number < 1) {
+  if (!Number.isInteger(number) || number < 0) {
     throw new Error("El número de fase no es válido.");
   }
 
-  return phases[number - 1] ?? null;
+  return getPhaseByNumber(schedule, number);
 };
 
 const getPhaseCompetencies = (schedule, phase, phaseNumber) => {
@@ -107,20 +111,26 @@ const buildPhasePdfTemplateData = (schedule, phaseNumber) => {
     endDate: formatDate(
       phase.phaseEndDate ?? phase.endDate ?? phase.calculatedEndDate,
     ),
-    totalCompetencies: competencies.length,
-    totalLearningActivities: competencies.reduce(
-      (total, competency) =>
-        total + (competency.totalLearningActivities ?? 0),
-      0,
-    ),
-    totalEvidences: competencies.reduce(
-      (total, competency) => total + (competency.totalEvidences ?? 0),
-      0,
-    ),
-    totalWeeks: competencies.reduce(
-      (total, competency) => total + (competency.totalWeeks ?? 0),
-      0,
-    ),
+    totalCompetencies: phase.totalCompetencies ?? competencies.length,
+    totalLearningActivities:
+      phase.totalLearningActivities ??
+      competencies.reduce(
+        (total, competency) =>
+          total + (competency.totalLearningActivities ?? 0),
+        0,
+      ),
+    totalEvidences:
+      phase.totalEvidences ??
+      competencies.reduce(
+        (total, competency) => total + (competency.totalEvidences ?? 0),
+        0,
+      ),
+    totalWeeks:
+      phase.totalWeeks ??
+      competencies.reduce(
+        (total, competency) => total + (competency.totalWeeks ?? 0),
+        0,
+      ),
     competencies,
   };
 };
@@ -161,7 +171,7 @@ const validatePhaseMatchesGeneralSchedule = (schedule, phaseNumber) => {
     !phaseData.startDate ||
     generalData.phases.some(
       (generalPhase, index) =>
-        index === Number(phaseNumber) - 1 &&
+        generalPhase.phase === phaseData.phaseName &&
         generalPhase.phaseStartDate === phaseData.startDate &&
         generalPhase.phaseEndDate === phaseData.endDate,
     );
@@ -191,17 +201,26 @@ const validatePdfBuffer = async (buffer) => {
   }
 };
 
-const generateGeneralPdf = async (schedule) => {
-  const html = await buildGeneralHtml(schedule);
-
-  const browser = await puppeteer.launch({
+const launchPdfBrowser = () =>
+  puppeteer.launch({
     headless: true,
     args: ["--no-sandbox", "--disable-setuid-sandbox"],
   });
 
+const withPdfBrowser = async (operation) => {
+  const browser = await launchPdfBrowser();
+
   try {
-    const page = await browser.newPage();
-    await page.setContent(html, { waitUntil: "networkidle0" });
+    return await operation(browser);
+  } finally {
+    await browser.close();
+  }
+};
+
+const renderPdf = async (html, browser) => {
+  const page = await browser.newPage();
+  try {
+    await page.setContent(html, { waitUntil: "load" });
 
     const pdf = await page.pdf({
       format: "A4",
@@ -222,8 +241,13 @@ const generateGeneralPdf = async (schedule) => {
 
     return buffer;
   } finally {
-    await browser.close();
+    await page.close();
   }
+};
+
+const generateGeneralPdf = async (schedule) => {
+  const html = await buildGeneralHtml(schedule);
+  return withPdfBrowser((browser) => renderPdf(html, browser));
 };
 
 const generatePhasePdf = async (schedule, phaseNumber) => {
@@ -234,55 +258,60 @@ const generatePhasePdf = async (schedule, phaseNumber) => {
   }
 
   const html = await buildPhaseHtml(schedule, phaseNumber);
+  return withPdfBrowser((browser) => renderPdf(html, browser));
+};
 
-  const browser = await puppeteer.launch({
-    headless: true,
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
-  });
-
-  try {
-    const page = await browser.newPage();
-    await page.setContent(html, { waitUntil: "networkidle0" });
-
-    const pdf = await page.pdf({
-      format: "A4",
-      printBackground: true,
-      margin: {
-        top: "12mm",
-        right: "12mm",
-        bottom: "12mm",
-        left: "12mm",
-      },
-    });
-
-    const buffer = Buffer.from(pdf);
-
-    if (!(await validatePdfBuffer(buffer))) {
-      throw new Error("El documento PDF generado no es válido.");
-    }
-
-    return buffer;
-  } finally {
-    await browser.close();
+const buildNumberedPhaseHtml = async (schedule) => {
+  if (!hasValidPhaseStructure(schedule)) {
+    throw new Error(
+      "El cronograma debe contener cuatro fases académicas y como máximo una Fase 0.",
+    );
   }
+
+  return Promise.all(
+    getNumberedPhases(schedule).map(async ({ number, phase }) => ({
+      number,
+      phase,
+      html: await buildPhaseHtml(schedule, number),
+    })),
+  );
 };
 
 const generateAllPhasePdfs = async (schedule) => {
-  const phases = Array.isArray(schedule?.phases) ? schedule.phases : [];
-  if (phases.length !== 4) {
-    throw new Error("El cronograma debe contener exactamente cuatro fases.");
-  }
+  const phases = await buildNumberedPhaseHtml(schedule);
+  return withPdfBrowser(async (browser) => {
+    const files = [];
+    for (const { number, html } of phases) {
+      files.push({
+        fileName: buildPhasePdfFileName(number),
+        buffer: await renderPdf(html, browser),
+      });
+    }
+    return files;
+  });
+};
 
-  const files = [];
+const generatePdfPackage = async (schedule) => {
+  const generalHtml = await buildGeneralHtml(schedule);
+  const phases = await buildNumberedPhaseHtml(schedule);
 
-  for (let phaseNumber = 1; phaseNumber <= 4; phaseNumber += 1) {
-    files.push({
-      fileName: buildPhasePdfFileName(phaseNumber),
-      buffer: await generatePhasePdf(schedule, phaseNumber),
-    });
-  }
+  return withPdfBrowser(async (browser) => {
+    const general = await renderPdf(generalHtml, browser);
+    const phaseFiles = [];
 
-  return files;
+    for (const { number, html } of phases) {
+      phaseFiles.push({
+        phaseNumber: number,
+        fileName: buildPhasePdfFileName(number),
+        buffer: await renderPdf(html, browser),
+      });
+    }
+
+    return {
+      general,
+      phases: phaseFiles,
+    };
+  });
 };
 
 export default {
@@ -297,4 +326,5 @@ export default {
   generateGeneralPdf,
   generatePhasePdf,
   generateAllPhasePdfs,
+  generatePdfPackage,
 };

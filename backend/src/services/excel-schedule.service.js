@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { formatDate } from "./schedule-export-data.service.js";
 
 // Convierte las competencias del cronograma en filas para la hoja de Excel.
 const buildExcelRows = (schedule) => {
@@ -16,7 +17,7 @@ const buildExcelRows = (schedule) => {
 
 // Prepara las filas con los indicadores y totales del resumen del cronograma.
 const buildExcelSummaryRows = (schedule) => {
-  return [
+  const rows = [
     {
       metric: "Total Competencias",
       value: schedule.totalCompetencies ?? 0,
@@ -37,6 +38,24 @@ const buildExcelSummaryRows = (schedule) => {
       value: schedule.totalWeeks ?? 0,
     },
   ];
+
+  const dates = [
+    ["Inicio del programa", schedule.programStartDate],
+    ["Inicio de inducción", schedule.startTrainingDate],
+    ["Fin de inducción", schedule.inductionEndDate],
+    ["Fin etapa lectiva", schedule.lectiveStageEndDate],
+    ["Inicio etapa productiva", schedule.productiveStageStartDate],
+    ["Fin etapa productiva", schedule.productiveStageEndDate],
+    ["Límite de programación", schedule.scheduleDeadline],
+  ];
+
+  rows.push(
+    ...dates
+      .filter(([, date]) => date)
+      .map(([metric, date]) => ({ metric, value: formatDate(date) })),
+  );
+
+  return rows;
 };
 
 // Construye el modelo completo del workbook con metadatos, nombre y hojas.

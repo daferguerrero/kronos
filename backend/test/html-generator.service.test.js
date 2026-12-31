@@ -11,8 +11,14 @@ import { buildScheduleExportData } from "../src/services/schedule-export-data.se
 const sampleSchedule = {
   programStartDate: "2026-02-02",
   programEndDate: "2026-05-30",
+  startTrainingDate: "2026-02-02",
+  inductionEndDate: "2026-02-15",
+  lectiveStageEndDate: "2026-05-30",
+  productiveStageStartDate: "2026-05-31",
+  productiveStageEndDate: "2026-11-30",
+  scheduleDeadline: "2026-05-23",
   totalCompetencies: 1,
-  totalPhases: 4,
+  totalPhases: 5,
   totalLearningActivities: 2,
   totalEvidences: 3,
   totalWeeks: 12,
@@ -39,6 +45,15 @@ const sampleSchedule = {
     },
   ],
   phases: [
+    {
+      phase: "INDUCCIÓN (FASE 0)",
+      phaseStartDate: "2026-02-02",
+      phaseEndDate: "2026-02-15",
+      phaseDurationWeeks: 2,
+      phaseType: "INDUCTION",
+      totalWeeks: 2,
+      competencies: [],
+    },
     {
       phase: "ANÁLISIS",
       phaseStartDate: "2026-02-02",
@@ -90,6 +105,8 @@ describe("HtmlGeneratorService", () => {
     assert.ok(html.includes("Documentar requisitos"));
     assert.ok(html.includes("EV1, EV2"));
     assert.ok(html.includes("EV3"));
+    assert.ok(html.includes("Etapas del programa"));
+    assert.match(html, /Fin etapa productiva:<\/strong> 2026-11-30/);
   });
 
   it("mantiene los mismos datos normalizados del cronograma PDF y Excel", async () => {
@@ -104,14 +121,20 @@ describe("HtmlGeneratorService", () => {
     assert.deepEqual(exportData, pdfData);
     assert.equal(exportData.startDate, "2026-02-02");
     assert.equal(exportData.endDate, "2026-05-30");
+    assert.equal(exportData.inductionEndDate, "2026-02-15");
+    assert.equal(exportData.productiveStageEndDate, "2026-11-30");
     assert.deepEqual(
-      summaryRows.map(({ value }) => value),
+      summaryRows.slice(0, 4).map(({ value }) => value),
       [
         exportData.totalCompetencies,
         exportData.totalLearningActivities,
         exportData.totalEvidences,
         exportData.totalWeeks,
       ],
+    );
+    assert.equal(
+      summaryRows.find(({ metric }) => metric === "Fin de inducción").value,
+      "2026-02-15",
     );
   });
 
@@ -157,7 +180,7 @@ describe("HtmlGeneratorService", () => {
       }));
 
       assert.equal(rendered.title, "Cronograma General");
-      assert.equal(rendered.phaseRows, 4);
+      assert.equal(rendered.phaseRows, 5);
       assert.equal(rendered.competencyHeadings, 1);
       assert.equal(rendered.hasInlineStyles, true);
       assert.ok(rendered.bodyWidth > 0);

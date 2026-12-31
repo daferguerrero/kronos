@@ -24,6 +24,18 @@
     <div class="card"><strong>Fin:</strong> {{endDate}}</div>
   </div>
 
+  <h2>Etapas del programa</h2>
+  <div class="meta">
+    {{#if programStartDate}}<div class="card">Inicio del programa: {{programStartDate}}</div>{{/if}}
+    {{#if programEndDate}}<div class="card">Fin del programa: {{programEndDate}}</div>{{/if}}
+    {{#if inductionStartDate}}<div class="card">Inicio de inducción: {{inductionStartDate}}</div>{{/if}}
+    {{#if inductionEndDate}}<div class="card">Fin de inducción: {{inductionEndDate}}</div>{{/if}}
+    {{#if lectiveStageEndDate}}<div class="card">Fin etapa lectiva: {{lectiveStageEndDate}}</div>{{/if}}
+    {{#if productiveStageStartDate}}<div class="card">Inicio etapa productiva: {{productiveStageStartDate}}</div>{{/if}}
+    {{#if productiveStageEndDate}}<div class="card">Fin etapa productiva: {{productiveStageEndDate}}</div>{{/if}}
+    {{#if scheduleDeadline}}<div class="card">Límite de programación: {{scheduleDeadline}}</div>{{/if}}
+  </div>
+
   <h2>Resumen</h2>
   <div class="summary">
     <div class="card">Competencias: {{totalCompetencies}}</div>
